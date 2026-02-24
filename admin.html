@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite CMS | Boppana Srinivas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap');
+
+        :root {
+            --primary: #FF6B00;
+            --pg: rgba(255, 107, 0, 0.2);
+            --bg: #030304;
+            --card: rgba(15, 15, 18, 0.7);
+            --border: rgba(255, 255, 255, 0.07);
+            --muted: #666;
+            --sw: 280px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .mesh {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(circle at 10% 20%, rgba(255, 107, 0, 0.07)0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(255, 107, 0, 0.05)0%, transparent 40%), #030304;
+        }
+
+        /* LOGIN */
+        .login-scr {
+            position: fixed;
+            inset: 0;
+            background: #030304;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.5s;
+        }
+
+        .login-box {
+            background: rgba(20, 20, 20, 0.55);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 5rem;
+            border-radius: 32px;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(255, 120, 0, 0.25);
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-box h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-box p {
+            color: var(--muted);
+            margin-bottom: 3rem;
+            font-size: 0.9rem;
+        }
+
+        .inp {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 1.3rem 1.5rem;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .inp:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 120, 0, 0.6);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sw);
+            background: rgba(8, 8, 10, 0.9);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 3rem;
+            text-decoration: none;
+            color: #fff;
+            display: block;
+        }
+
+        .sidebar-logo span {
+            color: var(--primary);
+            transition: color 0.3s;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            padding: 1.2rem 1.5rem;
+            border-radius: 14px;
+            cursor: pointer;
+            color: var(--muted);
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            border: 1px solid transparent;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--primary);
+            border-color: rgba(255, 107, 0, 0.15);
+        }
+
+        .nav-link.danger:hover {
+            background: rgba(255, 60, 60, 0.1);
+            color: #ff4444;
+            border-color: rgba(255, 60, 60, 0.15);
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: var(--sw);
+            flex: 1;
+            padding: 4rem;
+            max-width: 1400px;
+            z-index: 5;
+            position: relative;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 3rem;
+        }
+
+        .page-title span {
+            color: var(--primary);
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            transition: border-color 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 107, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--primary);
+            margin-bottom: 2rem;
+        }
+
+        /* FORM */
+        .fg {
+            margin-bottom: 1.8rem;
+        }
+
+        .fg label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #555;
+            margin-bottom: 0.8rem;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* BTNS */
+        .btn-s {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-s:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 120, 0, 0.4);
+        }
+
+        .btn-g {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ccc;
+            border: 1px solid var(--border);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.3s ease;
+        }
+
+        .btn-g:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .btn-d {
+            background: rgba(220, 50, 50, 0.08);
+            color: #ff5555;
+            border: 1px solid rgba(220, 50, 50, 0.15);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            border-width: 1px;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .btn-d:hover {
+            background: rgba(220, 50, 50, 0.2);
+        }
+
+        /* LIST GRID */
+        .list-grid {
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 14px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .list-grid img {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #111;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(37, 211, 102, 0.1);
+            border: 1px solid rgba(37, 211, 102, 0.2);
+            color: #25d366;
+            padding: 0.3rem 1rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        /* INQUIRY */
+        .inq-card {
+            border-left: 3px solid var(--primary);
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 14px;
+            margin-bottom: 1.2rem;
+        }
+
+        .inq-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* DROPZONE */
+        .dz-wrap {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .dz-wrap:hover,
+        .dz-wrap.dragover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 0, 0.05);
+        }
+
+        .dz-wrap i {
+            font-size: 2rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .dz-wrap p {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dz-preview {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            z-index: 1;
+        }
+
+        .dz-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 2;
+        }
+
+        .dz-wrap:hover .dz-overlay {
+            opacity: 1;
+        }
+
+        .dz-overlay span {
+            font-size: 0.7rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        /* TOAST */
+        #toast {
+            position: fixed;
+            bottom: 3rem;
+            right: 3rem;
+            background: var(--primary);
+            color: #fff;
+            padding: 1.2rem 2.5rem;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: none;
+            z-index: 9998;
+            box-shadow: 0 20px 60px rgba(255, 107, 0, 0.3);
+        }
+
+        /* LAMP GLOW BACKGROUND */
+        .lamp-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .lamp-light {
+            position: absolute;
+            top: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 650px;
+            height: 650px;
+            background: radial-gradient(circle, rgba(255, 140, 0, 0.35) 0%, rgba(255, 140, 0, 0.15) 35%, rgba(0, 0, 0, 0) 70%);
+            filter: blur(50px);
+            animation: lampPulse 5s ease-in-out infinite;
+        }
+
+        @keyframes lampPulse {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.08);
+            }
+        }
+
+        /* FLOATING PARTICLES */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image: radial-gradient(#ffffff22 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: moveParticles 30s linear infinite;
+        }
+
+        @keyframes moveParticles {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 1000px 1000px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="lamp-container">
+        <div class="lamp-light"></div>
+    </div>
+    <div class="mesh"></div>
+
+    <!-- LOGIN -->
+    <div id="loginScr" class="login-scr">
+        <div class="login-box">
+            <h1>SITE<span style="color:var(--primary)">CMS</span></h1>
+            <p>Boppana Srinivas — Secure Access</p>
+            <input class="inp" type="text" id="lu" placeholder="Username">
+            <input class="inp" type="password" id="lp" placeholder="Passcode">
+            <button class="btn-s" style="width:100%" onclick="doLogin()">Authorize Access</button>
+            <p id="le" style="color:#f55;margin-top:1rem;font-size:0.85rem;display:none;">Invalid credentials.</p>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+        <a href="#" class="sidebar-logo">BOPPANA <span>S.</span></a>
+        <div class="nav-link active" onclick="show('p-hero')"><i class="fas fa-solar-panel"></i> Hero Section</div>
+        <div class="nav-link" onclick="show('p-about')"><i class="fas fa-fingerprint"></i> About Section</div>
+        <div class="nav-link" onclick="show('p-services')"><i class="fas fa-tools"></i> Services</div>
+        <div class="nav-link" onclick="show('p-quote')"><i class="fas fa-quote-right"></i> Quote Banner</div>
+        <div class="nav-link" onclick="show('p-projects')"><i class="fas fa-images"></i> Portfolio</div>
+        <div class="nav-link" onclick="show('p-contact')"><i class="fas fa-satellite-dish"></i> Contact Info</div>
+        <div class="nav-link" onclick="show('p-inquiries')"><i class="fas fa-inbox"></i> Inquiries <span id="iq-ct"
+                class="pill" style="margin-left:auto;">0</span></div>
+        <div class="nav-link"
+            style="color:var(--primary);margin-top:2rem;border-top:1px solid var(--border);padding-top:2rem;"
+            onclick="resetDefaults()"><i class="fas fa-undo"></i> Reset to Defaults</div>
+        <div style="margin-top:auto;padding-top:3rem;border-top:1px solid var(--border);">
+            <a href="index.html" target="_blank" class="nav-link"><i class="fas fa-eye"></i> Preview Site</a>
+            <div class="nav-link danger" onclick="location.reload()"><i class="fas fa-power-off"></i> Logout</div>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- ── HERO ──────────────────────────── -->
+        <div id="p-hero" class="panel active">
+            <h1 class="page-title">Hero <span>Section</span></h1>
+            <div class="card">
+                <div class="card-title">Background Image</div>
+                <div class="fg">
+                    <label>Hero Background (Drag & Drop or Click)</label>
+                    <div class="dz-wrap" onclick="sid('h-bg-file').click()" ondragover="e=>e.preventDefault()"
+                        ondrop="dropMedia(event, 'h-bg')">
+                        <img id="prev-hero-bg" class="dz-preview" src="">
+                        <div class="dz-overlay"><span>Replace Image</span></div>
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drop Hero BG Here</p>
+                        <input type="file" id="h-bg-file" accept="image/*" onchange="pickMedia(event, 'h-bg')"
+                            style="display:none">
+                        <input type="hidden" id="h-bg">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Text Content</div>
+                <div class="fg"><label>Badge / Tag Line</label><input type="text" id="h-badge" class="inp"
+                        oninput="saveAll()"></div>
+                <div class="two-col">
+                    <div class="fg"><label>Title Line 1</label><input type="text" id="h-l1" class="inp"
+                            oninput="saveAll()"></div>
+                    <div class="fg"><label>Title Line 2 (Accent)</label><input type="text" id="h-l2" class="inp"
+                            oninput="saveAll()"></div>
+                </div>
+                <div class="fg"><label>Title Line 3</label><input type="text" id="h-l3" class="inp" oninput="saveAll()">
+                </div>
+                <div class="fg"><label>Subtitle Description</label><textarea id="h-sub" class="inp" rows="4"
+                        oninput="saveAll()"></textarea></div>
+            </div>
+            <p style="color:var(--muted); font-size:0.8rem; text-align:center;">✓ Changes are auto-saved to your local
+                storage</p>
+        </div>
+
+        <!-- ── ABOUT ─────────────────────────── -->
+        <div id="p-about" class="panel">
+            <h1 class="page-title">About <span>Section</span></h1>
+            <div class="card">
+                <div class="card-title">Background & Image</div>
+                <div class="fg">
+                    <label>Section Background (Drag & Drop or Click)</label>
+                    <div class="dz-wrap" onclick="sid('a-bg-file').click()" ondragover="e=>e.preventDefault()"
+                        ondrop="dropMedia(event, 'a-bg')">
+                        <img id="prev-a-bg" class="dz-preview" src="">
+                        <div class="dz-overlay"><span>Replace Image</span></div>
+                        <i class="fas fa-image"></i>
+                        <p>Drop About BG Here</p>
+                        <input type="file" id="a-bg-file" accept="image/*" onchange="pickMedia(event, 'a-bg')"
+                            style="display:none">
+                        <input type="hidden" id="a-bg">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Content</div>
+                <div class="fg"><label>Section Heading</label><input type="text" id="a-title" class="inp"
+                        oninput="saveAll()"></div>
+                <div class="fg"><label>Story Paragraph</label><textarea id="a-body" class="inp" rows="7"
+                        oninput="saveAll()"></textarea></div>
+            </div>
+            <div class="card">
+                <div class="card-title">Stats Strip (3 stats)</div>
+                <div id="stats-list"></div>
+            </div>
+            <p style="color:var(--muted); font-size:0.8rem; text-align:center;">✓ Changes are auto-saved</p>
+        </div>
+
+        <!-- ── SERVICES ───────────────────────── -->
+        <div id="p-services" class="panel">
+            <h1 class="page-title">Services <span>Manager</span></h1>
+            <div class="card">
+                <div class="card-title">Add New Service</div>
+                <div class="two-col">
+                    <div class="fg"><label>Service Title</label><input type="text" id="svc-title" class="inp"
+                            placeholder="e.g. Steel Fabrication"></div>
+                    <div class="fg"><label>Icon (FontAwesome class)</label><input type="text" id="svc-icon" class="inp"
+                            placeholder="fas fa-cog"></div>
+                </div>
+                <div class="fg">
+                    <label>Service Image (Drag & Drop or Click)</label>
+                    <div class="dz-wrap" onclick="sid('svc-img-file').click()" ondragover="e=>e.preventDefault()"
+                        ondrop="dropMedia(event, 'svc-img')">
+                        <img id="prev-svc-img" class="dz-preview" src="">
+                        <div class="dz-overlay"><span>Select Image</span></div>
+                        <i class="fas fa-tools"></i>
+                        <p>Drop Service Image</p>
+                        <input type="file" id="svc-img-file" accept="image/*" onchange="pickMedia(event, 'svc-img')"
+                            style="display:none">
+                        <input type="hidden" id="svc-img">
+                    </div>
+                </div>
+                <div class="fg"><label>Short Description</label><textarea id="svc-desc" class="inp" rows="3"
+                        placeholder="Brief description..."></textarea></div>
+                <button class="btn-s" onclick="addService()">Add Service</button>
+            </div>
+            <div class="card">
+                <div class="card-title">Current Services</div>
+                <div id="svc-list"></div>
+            </div>
+        </div>
+
+        <!-- ── QUOTE ──────────────────────────── -->
+        <div id="p-quote" class="panel">
+            <h1 class="page-title">Quote <span>Banner</span></h1>
+            <div class="card">
+                <div class="card-title">Parallax Background</div>
+                <div class="fg">
+                    <label>Banner Background (Drag & Drop or Click)</label>
+                    <div class="dz-wrap" onclick="sid('q-bg-file').click()" ondragover="e=>e.preventDefault()"
+                        ondrop="dropMedia(event, 'q-bg')">
+                        <img id="prev-qbg" class="dz-preview" src="">
+                        <div class="dz-overlay"><span>Replace Image</span></div>
+                        <i class="fas fa-quote-left"></i>
+                        <p>Drop Quote BG Here</p>
+                        <input type="file" id="q-bg-file" accept="image/*" onchange="pickMedia(event, 'q-bg')"
+                            style="display:none">
+                        <input type="hidden" id="q-bg">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Quote Text</div>
+                <div class="fg"><label>The Quote</label><input type="text" id="q-text" class="inp" oninput="saveAll()">
+                </div>
+            </div>
+            <p style="color:var(--muted); font-size:0.8rem; text-align:center;">✓ Changes are auto-saved</p>
+        </div>
+
+        <!-- ── PROJECTS ───────────────────────── -->
+        <div id="p-projects" class="panel">
+            <h1 class="page-title">Portfolio <span>Manager</span></h1>
+            <div class="card">
+                <div class="card-title">Add New Project</div>
+                <div class="two-col">
+                    <div class="fg"><label>Project Name</label><input type="text" id="proj-title" class="inp"
+                            placeholder="Industrial Complex"></div>
+                    <div class="fg"><label>Sub-tag (Location · Year)</label><input type="text" id="proj-tag" class="inp"
+                            placeholder="Hyderabad · 2023"></div>
+                </div>
+                <div class="fg">
+                    <label>Project Image (Drag & Drop or Click)</label>
+                    <div class="dz-wrap" onclick="sid('proj-img-file').click()" ondragover="e=>e.preventDefault()"
+                        ondrop="dropMedia(event, 'proj-img')">
+                        <img id="prev-proj-img" class="dz-preview" src="">
+                        <div class="dz-overlay"><span>Select Image</span></div>
+                        <i class="fas fa-images"></i>
+                        <p>Drop Project Image</p>
+                        <input type="file" id="proj-img-file" accept="image/*" onchange="pickMedia(event, 'proj-img')"
+                            style="display:none">
+                        <input type="hidden" id="proj-img">
+                    </div>
+                </div>
+                <div class="fg"><label>Project Description</label><textarea id="proj-desc" class="inp" rows="4"
+                        placeholder="Scope, scale..."></textarea></div>
+                <button class="btn-s" onclick="addProject()">Add to Portfolio</button>
+            </div>
+            <div class="card">
+                <div class="card-title">Current Portfolio</div>
+                <div id="proj-list"></div>
+            </div>
+        </div>
+
+        <!-- ── CONTACT ────────────────────────── -->
+        <div id="p-contact" class="panel">
+            <h1 class="page-title">Contact <span>Info</span></h1>
+            <div class="card">
+                <div class="card-title">Section Background</div>
+                <div class="fg">
+                    <label>Contact BG (Drag & Drop or Click)</label>
+                    <div class="dz-wrap" onclick="sid('c-bg-file').click()" ondragover="e=>e.preventDefault()"
+                        ondrop="dropMedia(event, 'c-bg')">
+                        <img id="prev-cbg" class="dz-preview" src="">
+                        <div class="dz-overlay"><span>Replace Image</span></div>
+                        <i class="fas fa-satellite"></i>
+                        <p>Drop Contact BG Here</p>
+                        <input type="file" id="c-bg-file" accept="image/*" onchange="pickMedia(event, 'c-bg')"
+                            style="display:none">
+                        <input type="hidden" id="c-bg">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Connectivity & Alerts</div>
+                <div class="fg"><label>WhatsApp Number</label><input type="text" id="c-wa" class="inp"
+                        oninput="saveAll()"></div>
+                <div class="fg"><label>Admin Email</label><input type="email" id="c-email" class="inp"
+                        oninput="saveAll()"></div>
+                <div class="fg"><label>Web3Forms Key</label><input type="text" id="c-w3k" class="inp"
+                        oninput="saveAll()"></div>
+                <div class="two-col">
+                    <div class="fg"><label>Public Phone</label><input type="text" id="c-phone" class="inp"
+                            oninput="saveAll()"></div>
+                    <div class="fg"><label>Public Email</label><input type="email" id="c-demail" class="inp"
+                            oninput="saveAll()"></div>
+                </div>
+                <div class="fg"><label>Address</label><input type="text" id="c-addr" class="inp" oninput="saveAll()">
+                </div>
+            </div>
+        </div>
+
+        <!-- ── INQUIRIES ──────────────────────── -->
+        <div id="p-inquiries" class="panel">
+            <h1 class="page-title">Inquiry <span>Feed</span></h1>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:2rem;"><button class="btn-g"
+                    onclick="clearInquiries()">Clear All Inquiries</button></div>
+            <div id="inq-list"></div>
+        </div>
+
+    </main>
+
+    <div class="particles"></div>
+    <div id="toast"></div>
+
+    <script>
+        // Security
+        const _U = "U3Jpbml2YXM=", _P = "MTIzNDU2Nzg=";
+        function doLogin() {
+            if (btoa(document.getElementById('lu').value) === _U && btoa(document.getElementById('lp').value) === _P) {
+                document.getElementById('loginScr').style.opacity = '0';
+                setTimeout(() => document.getElementById('loginScr').style.display = 'none', 500);
+                boot();
+            } else document.getElementById('le').style.display = 'block';
+        }
+        document.getElementById('lp').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+        // Data
+        const STORE = 'bs_site_data';
+        let D = JSON.parse(localStorage.getItem(STORE)) || null;
+
+        function boot() {
+            D = JSON.parse(localStorage.getItem(STORE)) || getDefaults();
+            loadAll();
+            renderSvcList(); renderProjList(); renderInquiries();
+        }
+
+        function getDefaults() {
+            return {
+                hero: { badge: "Premier Construction", title_line1: "Building", title_line2: "Strength.", title_line3: "Creating Futures.", subtitle: "Excellence since 1995.", bg: "assets/images/hero-bg.png" },
+                about: { title: "India's Infrastructure Leader", body: "We engineer structures with uncompromising quality.", bg: "assets/images/parallax-bg.png", stats: [{ value: "25+", label: "Years" }, { value: "500+", label: "Projects" }, { value: "12", label: "States" }] },
+                services: [{ icon: "fas fa-industry", title: "PEB Sheds", desc: "Industrial steel structures.", img: "assets/images/peb-shed.png" }],
+                quote: { text: "Every Structure. A Legacy.", bg: "assets/images/parallax-bg.png" },
+                projects: [{ tag: "Hyderabad · 2023", title: "Industrial Mega Complex", desc: "200k sq ft installation.", img: "assets/images/peb-shed.png" }],
+                contact_bg: "assets/images/parallax-bg.png",
+                contact: { phone: "+91 00000 00000", whatsapp: "910000000000", email: "info@boppanaconstructions.com", address: "Hyderabad, TS", web3key: "" }
+            };
+        }
+
+        function resetDefaults() {
+            if (confirm('Reset to factory defaults?')) {
+                D = getDefaults(); localStorage.setItem(STORE, JSON.stringify(D));
+                loadAll(); renderSvcList(); renderProjList(); toast('✓ Content Reset');
+            }
+        }
+
+        function loadAll() {
+            const h = D.hero, a = D.about, q = D.quote, c = D.contact;
+            v('h-bg', h.bg); v('h-badge', h.badge); v('h-l1', h.title_line1); v('h-l2', h.title_line2); v('h-l3', h.title_line3); v('h-sub', h.subtitle);
+            if (h.bg) { sid('prev-hero-bg').src = h.bg; sid('prev-hero-bg').style.display = 'block'; }
+            v('a-bg', a.bg); v('a-title', a.title); v('a-body', a.body);
+            if (a.bg) { sid('prev-a-bg').src = a.bg; sid('prev-a-bg').style.display = 'block'; }
+            renderStatsList();
+            v('q-bg', q.bg); v('q-text', q.text);
+            if (q.bg) { sid('prev-qbg').src = q.bg; sid('prev-qbg').style.display = 'block'; }
+            v('c-wa', c.whatsapp); v('c-email', c.email); v('c-w3k', c.web3key);
+            v('c-phone', c.phone); v('c-demail', c.email); v('c-addr', c.address);
+            v('c-bg', D.contact_bg);
+            if (D.contact_bg) { sid('prev-cbg').src = D.contact_bg; sid('prev-cbg').style.display = 'block'; }
+        }
+
+        let saveTimeout;
+        function saveAll() {
+            D.hero = { bg: gv('h-bg'), badge: gv('h-badge'), title_line1: gv('h-l1'), title_line2: gv('h-l2'), title_line3: gv('h-l3'), subtitle: gv('h-sub') };
+            D.about = { bg: gv('a-bg'), title: gv('a-title'), body: gv('a-body'), stats: D.about.stats };
+            D.quote = { bg: gv('q-bg'), text: gv('q-text') };
+            D.contact_bg = gv('c-bg');
+            D.contact = { whatsapp: gv('c-wa'), email: gv('c-email'), web3key: gv('c-w3k'), phone: gv('c-phone'), address: gv('c-addr') };
+            localStorage.setItem(STORE, JSON.stringify(D));
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                const navLogo = document.querySelector('.sidebar-logo span');
+                if (navLogo) { navLogo.style.color = "#00ff88"; setTimeout(() => navLogo.style.color = "var(--primary)", 1000); }
+            }, 500);
+        }
+
+        function addService() {
+            const s = { icon: gv('svc-icon') || 'fas fa-cog', title: gv('svc-title'), img: gv('svc-img'), desc: gv('svc-desc') };
+            if (!s.title) return alert('Title required');
+            D.services.push(s); localStorage.setItem(STORE, JSON.stringify(D));
+            ['svc-title', 'svc-icon', 'svc-img', 'svc-desc'].forEach(id => v(id, ''));
+            sid('prev-svc-img').style.display = 'none'; renderSvcList(); toast('✓ Service Added');
+        }
+        function delService(i) { D.services.splice(i, 1); localStorage.setItem(STORE, JSON.stringify(D)); renderSvcList(); }
+        function renderSvcList() {
+            sid('svc-list').innerHTML = D.services.map((s, i) => `
+                <div class="list-grid">
+                    <img src="${s.img}" onerror="this.src='assets/images/hero-bg.png'">
+                    <div><strong>${s.title}</strong><p style="color:var(--muted);font-size:0.85rem">${s.desc}</p></div>
+                    <button class="btn-d" onclick="delService(${i})"><i class="fas fa-trash"></i></button>
+                </div>`).join('');
+        }
+
+        function addProject() {
+            const p = { title: gv('proj-title'), tag: gv('proj-tag'), img: gv('proj-img'), desc: gv('proj-desc') };
+            if (!p.title) return alert('Title required');
+            D.projects.push(p); localStorage.setItem(STORE, JSON.stringify(D));
+            ['proj-title', 'proj-tag', 'proj-img', 'proj-desc'].forEach(id => v(id, ''));
+            sid('prev-proj-img').style.display = 'none'; renderProjList(); toast('✓ Project Added');
+        }
+        function delProject(i) { D.projects.splice(i, 1); localStorage.setItem(STORE, JSON.stringify(D)); renderProjList(); }
+        function renderProjList() {
+            sid('proj-list').innerHTML = D.projects.map((p, i) => `
+                <div class="list-grid">
+                    <img src="${p.img}" onerror="this.src='assets/images/hero-bg.png'">
+                    <div><strong>${p.title}</strong><p style="color:var(--muted);font-size:0.85rem">${p.tag}</p></div>
+                    <button class="btn-d" onclick="delProject(${i})"><i class="fas fa-trash"></i></button>
+                </div>`).join('');
+        }
+
+        function renderStatsList() {
+            sid('stats-list').innerHTML = D.about.stats.map((s, i) => `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+                    <input class="inp" type="text" value="${s.value}" oninput="D.about.stats[${i}].value=this.value;saveAll()" placeholder="Value">
+                    <input class="inp" type="text" value="${s.label}" oninput="D.about.stats[${i}].label=this.value;saveAll()" placeholder="Label">
+                </div>`).join('');
+        }
+
+        function renderInquiries() {
+            const iqs = JSON.parse(localStorage.getItem('bs_inquiries') || '[]');
+            sid('iq-ct').textContent = iqs.length;
+            const el = sid('inq-list');
+            if (!iqs.length) { el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">No inquiries yet.</div>'; return; }
+            el.innerHTML = iqs.map(q => `<div class="inq-card"><div class="inq-meta"><strong>${q.name}</strong><span>${q.date}</span></div><p>${q.phone}</p><p style="margin-top:1rem">${q.message}</p></div>`).join('');
+        }
+        function clearInquiries() { if (confirm('Clear all?')) { localStorage.removeItem('bs_inquiries'); renderInquiries(); } }
+
+        function pickMedia(e, id) { const file = e.target.files[0]; if (file) processFile(file, id); }
+        function dropMedia(e, id) { e.preventDefault(); const file = e.dataTransfer.files[0]; if (file) processFile(file, id); }
+        function processFile(file, id) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = e.target.result; v(id, data);
+                const prev = sid('prev-' + (id === 'h-bg' ? 'hero-bg' : id === 'q-bg' ? 'qbg' : id === 'c-bg' ? 'cbg' : id));
+                if (prev) { prev.src = data; prev.style.display = 'block'; }
+                saveAll(); toast('✓ Image Loaded');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function show(id) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            sid(id).classList.add('active'); event.currentTarget.classList.add('active');
+        }
+        function sid(id) { return document.getElementById(id); }
+        function gv(id) { return sid(id)?.value || ''; }
+        function v(id, val) { if (sid(id)) sid(id).value = val; }
+        function toast(msg) { const t = sid('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000); }
+
+        const lamp = document.querySelector(".lamp-light");
+        if (lamp) { document.addEventListener("mousemove", e => { lamp.style.left = e.clientX + "px"; lamp.style.top = e.clientY + "px"; }); }
+    </script>
+</body>
+
+</html>
